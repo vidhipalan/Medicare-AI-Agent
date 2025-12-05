@@ -1,17 +1,19 @@
-## Medication Reminder HCI Prototype (Flutter)
+# MediCare AI - Medication Reminder HCI Prototype
 
-**Goal**: a very simple, elderly-friendly, *prototype-only* medication reminder that runs on **Android, iOS, and Web** from a single Flutter codebase.
+**Goal**: A simple, elderly-friendly, *prototype-only* medication reminder that runs on **Android, iOS, and Web** from a single Flutter codebase.
 
 This app demonstrates:
 - **Voice-based reminder** using text-to-speech (TTS)
 - **Voice input** using speech-to-text (STT) - speak "I took it", "Not yet", or "Remind me later"
+- **Voice-based scheduling** - speak commands like "remind my bp medicine daily at 10AM"
 - **Big buttons** for: **I Took It / Not Yet / Remind Me Later** (fallback if voice fails)
 - **Duplicate confirmation prevention** (popup if user confirms twice)
 - **Simple snooze flow** (10–15 second demo delay)
-- **In-memory medication log** (no backend/database)
+- **Persistent medication log** (saved locally using shared_preferences)
+- **Caregiver dashboard** - view all logs and statistics
 - **Simulated caregiver alert** (log entry only, no network)
 
-Everything is local and in-memory. No real notifications, no real alerts, and no real scheduling.
+Everything is local. No real notifications, no real alerts, and no real backend.
 
 ---
 
@@ -23,46 +25,70 @@ Everything is local and in-memory. No real notifications, no real alerts, and no
   - `provider` – simple state management
   - `flutter_tts` – text-to-speech
   - `speech_to_text` – speech recognition (Android, iOS, Web)
+  - `shared_preferences` – persistent local storage for logs
 
-All data (log, state) is stored in memory.
+All data (logs, scheduled reminders) is stored locally using shared_preferences.
 
 ---
 
 ### 2. Project structure
 
 - `lib/main.dart` – app entry, theme, routing, providers
+- `lib/screens/landing_screen.dart` – **Landing page** with branding and "Try Demo" button
 - `lib/screens/home_screen.dart` – **Home** with:
-  - **Start Assistant**
-  - **Trigger Reminder (Demo)**
-  - **View Log**
+  - **Start Assistant** (shows intro message)
+  - **Live Demo** - Trigger Reminder button
+  - **Schedule Reminder (Voice)** - voice-based scheduling
+  - **Schedule Reminder (Text)** - text-based scheduling
+  - **View Log** - medication history
+  - **Scheduled Reminders** list with delete functionality
+  - **Login** button for caregiver access
 - `lib/screens/reminder_screen.dart` – **Reminder** UI + flows:
-  - TTS prompt: “It’s time to take your medication.”
+  - TTS prompt: "It's time to take your medication."
+  - Voice input with microphone button
   - Big buttons: **I Took It / Not Yet / Remind Me Later**
   - Duplicate confirmation popup
   - Snooze + Not Yet flows (10–15s demo timers)
 - `lib/screens/log_screen.dart` – **Medication log** (scrollable list)
+- `lib/screens/caregiver_screen.dart` – **Caregiver dashboard** with statistics and logs
 - `lib/components/primary_button.dart` – large, high-contrast buttons
 - `lib/services/tts_service.dart` – TTS wrapper (slower speech for elderly users)
 - `lib/services/speech_service.dart` – speech recognition service (listens for voice commands)
-- `lib/states/med_state.dart` – in-memory state + log
+- `lib/services/reminder_service.dart` – reminder scheduling and triggering
+- `lib/services/log_storage_service.dart` – persistent log storage
+- `lib/states/med_state.dart` – application state + log management
+- `lib/models/scheduled_reminder.dart` – data model for scheduled reminders
 
 ---
 
-### 3. How to create and run the Flutter project
+### 3. Prerequisites
 
-From this folder (`/Users/vidhipalan/HCI_Project`), run:
+- **Flutter SDK** (3.0.0 or higher)
+  - Install from: https://flutter.dev/docs/get-started/install
+  - Verify installation: `flutter doctor`
+- **Dart SDK** (comes with Flutter)
+- **Android Studio** (for Android development) or **Xcode** (for iOS development on macOS)
+- **Chrome** (for web development)
 
+### 4. Setup Instructions
+
+1. **Clone the repository**:
 ```bash
-flutter create .
+git clone https://github.com/vidhipalan/Medicare-AI-Agent.git
+cd Medicare-AI-Agent
 ```
 
-> This will generate the Android, iOS, Web, and other Flutter boilerplate around the files already provided here.
-
-Then run:
-
+2. **Install dependencies**:
 ```bash
 flutter pub get
 ```
+
+3. **Enable web support** (if running on web):
+```bash
+flutter config --enable-web
+```
+
+### 5. Running the App
 
 #### Run on Android
 
@@ -86,13 +112,7 @@ flutter run -d ios
 
 #### Run on Web
 
-1. Enable web support if not enabled:
-
-```bash
-flutter config --enable-web
-```
-
-2. Run in Chrome:
+Run in Chrome:
 
 ```bash
 flutter run -d chrome
@@ -102,22 +122,44 @@ flutter run -d chrome
 
 ---
 
-### 4. Interaction flow (for your HCI demo)
+### 6. Interaction flow (for your HCI demo)
 
-- **Home screen**
+- **Landing Screen**
+  - Shows "MediCare AI" branding
+  - "AI Agents for Stevens Intelligence" heading
+  - **Try Demo** button - navigates to Home Screen
+  - **Login** button - navigates to Caregiver Dashboard
+
+- **Home Screen**
   - **Start Assistant**
-    - Speaks a short greeting.
-    - Triggers a new medication reminder.
-    - Navigates to the **Reminder** screen.
-  - **Trigger Reminder (Demo)**
-    - Logs a new reminder for “Blood Pressure Pill”.
-    - Speaks: “It is time to take your medication.”
-    - Navigates to the **Reminder** screen.
+    - Shows friendly intro message
+    - Speaks: "Hello! I'm your Medication Assistant."
+    - Does NOT navigate to reminder screen (intro only)
+  - **Live Demo** - Trigger Reminder button
+    - Logs a new reminder for "Blood Pressure Pill"
+    - Speaks: "It's time to take your medicine."
+    - Navigates to the **Reminder** screen
+  - **Schedule Reminder (Voice)**
+    - Tap button and speak: "remind my bp medicine daily at 10AM"
+    - Or: "remind me at 3:02 PM"
+    - App parses medication name, time, and frequency
+    - Speaks confirmation: "I will remind you at [time]"
+    - Displays scheduled reminder in list
+  - **Schedule Reminder (Text)**
+    - Toggle text input field
+    - Type: "remind my bp medicine daily at 10AM"
+    - Same parsing and scheduling as voice
+  - **Scheduled Reminders List**
+    - Shows all scheduled reminders
+    - Displays "Daily at [time]" or "One-time at [time]"
+    - Delete button (red icon) to remove reminders
   - **View Log**
     - Opens a simple, scrollable log showing:
       - Time
-      - Status (Triggered / Confirmed / Snoozed / Pending / Alert)
-      - Label + method (e.g., “Button tap (demo)”).
+      - Status (Triggered / Confirmed / Snoozed / Pending / Potential Missed)
+      - Label + method (e.g., "Button tap", "Voice")
+  - **Login** button
+    - Navigates to Caregiver Dashboard
 
 - **Reminder screen**
   - Shows text: **"It's time to take your medication."**
@@ -158,13 +200,24 @@ flutter run -d chrome
 
 - **Caregiver alert simulation**
   - If the user snoozes / delays **twice or more** for the same dose, and has **not confirmed**:
-    - The app adds a log entry:
-      - “Caregiver would be notified (simulation).”
+    - The app marks as "Potential Missed" in log
+    - Adds a log entry: "Caregiver would be notified (simulation)."
+    - App speaks the caregiver alert message
     - No actual network or notification is used.
+
+- **Caregiver Dashboard**
+  - Statistics cards:
+    - Total Logs
+    - Confirmed medications
+    - Pending/Potential Missed
+    - Scheduled Reminders
+  - Recent Activity list
+  - **View All Logs** button - opens full log screen
+  - **Logout** button - returns to landing screen
 
 ---
 
-### 5. Accessibility & elderly-friendly design choices
+### 7. Accessibility & elderly-friendly design choices
 
 - **Very large text** (base body ≥ 20–22pt, buttons ≥ 22pt).
 - **Very large buttons** with full-width layout and high contrast.
@@ -185,10 +238,14 @@ flutter run -d chrome
   - **"I took it"**, **"Yes"**, **"Done"**, **"Taken"** → Confirms medication
   - **"Not yet"**, **"Not now"**, **"Wait"** → Marks as pending
   - **"Remind me later"**, **"Snooze"**, **"Later"** → Snoozes reminder
+  - **"remind my [medicine] [daily/one-time] at [time]"** → Schedules reminder
+    - Examples: "remind my bp medicine daily at 10AM"
+    - "remind me at 3:02 PM"
+    - "remind my vitamin at ten thirty two PM"
 
 ---
 
-### 6. What is intentionally NOT implemented
+### 8. What is intentionally NOT implemented
 
 To keep this a **simple HCI prototype**, the app does **NOT** include:
 
@@ -200,5 +257,41 @@ To keep this a **simple HCI prototype**, the app does **NOT** include:
 - Wearable integration or sensor data
 
 Everything important to your study is visible in the UI and log.
+
+---
+
+### 9. Features Summary
+
+- ✅ Voice-based medication reminders (TTS)
+- ✅ Voice input for responses (STT)
+- ✅ Voice-based scheduling ("remind my medicine at 10AM")
+- ✅ Text-based scheduling (fallback)
+- ✅ Persistent log storage (survives app restarts)
+- ✅ Scheduled reminders (daily and one-time)
+- ✅ Caregiver dashboard with statistics
+- ✅ Duplicate confirmation prevention
+- ✅ Snooze and "Not Yet" workflows
+- ✅ Elderly-friendly UI (large buttons, high contrast)
+- ✅ Cross-platform (Android, iOS, Web)
+
+---
+
+### 10. Troubleshooting
+
+**Web microphone not working:**
+- Make sure you clicked "Allow" when browser asked for microphone permission
+- Check browser settings if permission was denied
+
+**Voice commands not recognized:**
+- Speak clearly and wait for the "Heard: ..." message
+- Use buttons as fallback if voice recognition fails
+- Check microphone permissions in device/browser settings
+
+**Scheduled reminders not triggering:**
+- Reminders check every 10 seconds (demo mode)
+- Make sure the app is running when reminder time arrives
+- One-time reminders are removed after confirmation
+
+---
 
 
