@@ -45,6 +45,7 @@ class LandingScreen extends StatelessWidget {
                   ),
                   // Navigation links with Login button
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       TextButton(
                         onPressed: () {},
