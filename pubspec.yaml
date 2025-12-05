@@ -1,0 +1,36 @@
+name: med_reminder_hci
+description: Simple elderly-friendly voice-based medication reminder prototype for Android, iOS, and Web.
+publish_to: "none"
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management
+  provider: ^6.0.5
+
+  # Text-to-speech
+  flutter_tts: ^3.8.0
+
+  # Speech-to-text
+  speech_to_text: ^6.6.2
+
+  # Persistent storage
+  shared_preferences: ^2.2.2
+
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+
+
